@@ -1,4 +1,4 @@
-#' Run model with no windfarm impact
+#' Run model with windfarm impact
 #'
 #' Computes the population model with impact from wind farms for the birds species of interest
 #'
@@ -29,11 +29,13 @@ bdy_model_with_impact <- function(n_group,ny_data,posterior,mortality,ni=1000,ny
   ##Select posterior of target parameters
   # Initial subpop size : prospective period
   sel <- which(colnames(posterior) %in% paste0("n_TOT[", 1:n_group, ",", ny_data+1, "]"))
-  post_n0 <- posterior[,sel]
+  post_n0 <- as.data.frame(posterior[,sel])
+  colnames(post_n0) <- paste0("n_TOT[", 1:n_group, ",", ny_data+1, "]")
 
   # Annual subpop growth rate  : prospective period
   sel <- which(colnames(posterior) %in% paste0("growth_i_proj[", 1:n_group,"]"))
-  post_lam <- posterior[,sel]
+  post_lam <- as.data.frame(posterior[,sel])
+  colnames(post_lam) <- paste0("growth_i_proj[", 1:n_group,"]")
 
   ## Build object to store subpop sizes (under both scenarios)
   n_sc0 <- array(NA, dim = c(n_group, ny_proj, ni))

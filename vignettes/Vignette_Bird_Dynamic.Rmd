@@ -287,9 +287,9 @@ head(all_distances$shpa_dist)
 ## Process count data
 The next steps of the analysis are applied species by species. In this vignette, we show a detailed example for one species, followed by how you can loop the analysis for multiple species.
 
-For this example, we will select the Northern Gannett (*Morus bassanus*) and process count data. The processing step includes an important step, which is to cluster close colonies (reported in the column `group`).
+For this example, we will select the Common gull (*Larus canus*) and process count data. The processing step includes an important step, which is to cluster close colonies (reported in the column `group`).
 ```{r select_species}
-sp <- "Morus bassanus"
+sp <- "Larus canus"
 
 count_processed <- bdy_process_count_data(sp=sp,
                                           countData=countData_completed,
@@ -350,6 +350,9 @@ morta_iter_group <- bdy_process_mortality(
 
 ## Model with no impact
 In this step, we will create the demographic model that estimates species trends if there were no collisions with windfarms. Note that these trends are not expected to be very accurate on their own as the demographic models are quite simple, they are only meant to be used in comparison with the model with collisions.
+The package used for the bayesian modelling is either Nimble or Jags (can be changed with the 'nimble' argument).
+Caution: there is a known error occurring if using Nimble when there is only one group of colonies. In such cases, you should use Jags by setting the 'nimble' argument to FALSE (Jags must be installed on your computer in order to use it).
+
 
 ```{r model_noimpact}
 no_impact_output <- bdy_model_no_impact(group_counts = count_processed$group_counts_sp,
@@ -358,14 +361,14 @@ no_impact_output <- bdy_model_no_impact(group_counts = count_processed$group_cou
                                         fecundity = vital_rates[vital_rates$species_latin == sp, "fecundity"],
                                         propRepro = vital_rates[vital_rates$species_latin == sp, "propRepro"],
                                         modelFile="C:/Users/TERRA/Documents/Projects/Birdynamic/app/0.Data/model_01.txt",
-                                        nimble=T)
+                                        nimble=TRUE)
 ```
 
 The output includes initial population counts and a growth parameter for each group of colonies and iterations.
 
 
 ## Model with impact
-We will now create the model with impact from collisions with windfarms by applying the mortalities processed in the apportionning step to the demographic trends estimated with the model with no impact. 
+We will now create the model with impact from collisions with windfarms by applying the mortalities processed in the apportioning step to the demographic trends estimated with the model with no impact. 
 
 ```{r model_withimpact}
 with_impact_output <- bdy_model_with_impact(n_group=nlevels(count_processed$colonies_sp$group),
@@ -422,6 +425,7 @@ The same analysis can be run using the grouped function `bdy_run_analysis`, whic
 mod_outputs <- bdy_run_analysis(
   species = c("Morus bassanus", "Sterna dougallii"),
   countData = countData_completed,
+  useNimble = FALSE,
   foraging_ranges = foraging_ranges,
   mortality = formatted_mortality,
   windfarms = windfarms_L93

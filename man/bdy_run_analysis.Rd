@@ -7,6 +7,7 @@
 bdy_run_analysis(
   species,
   countData,
+  useNimble = T,
   windfarms,
   timeRange = c(2009, 2021),
   foraging_ranges,
@@ -21,6 +22,8 @@ bdy_run_analysis(
 \item{species}{vector of latin names of species to include in the analysis}
 
 \item{countData}{table of bird counts}
+
+\item{useNimble}{boolean, whether to use Nimble or Jags for computing the null model}
 
 \item{windfarms}{sf object indicating the position of windfarms, for instance using \link{bdydata_windfarm_example}; must be in EPSG 2154}
 
@@ -49,4 +52,5 @@ List of model outputs for each species, including:
 }
 \description{
 This function can be used to run the complete analysis (from calculating cost raster to getting model outputs). See the package vignette for more information.
+/!\ There is a known error occurring if using Nimble when there is only one group of colonies. In such cases, you should use Jags by setting the 'nimble' argument to FALSE
 }

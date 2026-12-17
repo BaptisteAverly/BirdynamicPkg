@@ -87,9 +87,10 @@ bdy_apportionning <- function(max_foraging_range_km,colonies,sea_area,tbl_dist,i
   AW_colo %>% colSums
 
   ## Rescale AW : RELATIVE WEIGHT
-  RW_colo <- sapply(AW_colo, rel_weight)
+  RW_colo <- matrix(sapply(AW_colo, rel_weight),ncol=ncol(AW_colo))
   for(j in 1:ncol(RW_colo)) RW_colo[,j][is.nan(RW_colo[,j])] <- 0
   rownames(RW_colo) <- rownames(tbl_app)
+  colnames(RW_colo) <- colnames(AW_colo)
   RW_colo %>% colSums
 
 
@@ -148,13 +149,16 @@ bdy_apportionning <- function(max_foraging_range_km,colonies,sea_area,tbl_dist,i
   AW_group %>% colSums
 
   ## Rescale AW : RELATIVE WEIGHT
-  RW_group <- sapply(AW_group, rel_weight)
+  RW_group <- matrix(sapply(AW_group, rel_weight),ncol=ncol(AW_group))
   for(j in 1:ncol(RW_group)) RW_group[,j][is.nan(RW_group[,j])] <- 0
   rownames(RW_group) <- sort(unique(colonies$group))
+  colnames(RW_group) <- colnames(AW_group)
 
   ## Ensure proper order by group number
   RW_group <- RW_group[order(as.numeric(rownames(RW_group))),,drop=F]
-  RW_group %>% colSums
+  RW_group %>% colSums %>% matrix(.,ncol=ncol(AW_group))
+  rownames(RW_group) <- sort(unique(colonies$group))
+  colnames(RW_group) <- colnames(AW_group)
 
   return(list("AW_colo"=AW_colo,"RW_colo"=RW_colo,"AW_group"=AW_group,"RW_group"=RW_group))
 }

@@ -1,6 +1,7 @@
 #' Run model with no windfarm impact
 #'
-#' Computes the null population model (without impact from wind farms) for the birds species of interest
+#' Computes the null population model (without impact from windfarms) for the birds species of interest, using either JAGS or NIMBLE
+#' /!\ There is a known error occurring if using Nimble when there is only one group of colonies. In such cases, you should use Jags by setting the 'nimble' argument to FALSE
 #'
 #' @param group_counts matrix giving annual bird counts for each group of colonies (rows) and each year of interest (columns), as outputted by [bdy_process_count_data]
 #' @param ppa matrix giving the proportion of colonies monitored for each group of colonies (rows) and each year of interest (columns), as outputted by [bdy_process_count_data]
@@ -99,6 +100,10 @@ bdy_model_no_impact <- function(group_counts,ppa,survival,fecundity,propRepro,mo
       )
     )
     posterior <- rbind(outJags$samples[[1]],outJags$samples[[2]],outJags$samples[[3]])
+
+    #to avoid errors if there is only one group
+    colnames(posterior) <- revalue(colnames(posterior), c("growth_i_proj"="growth_i_proj[1]"),warn_missing = F)
+
     nTotCol <- which(colnames(posterior) %in% paste0("n_TOT[", 1:nrow(group_counts), ",", ny_data+1, "]"))
     growthCol <- which(colnames(posterior) %in% paste0("growth_i_proj[", 1:nrow(group_counts),"]"))
 

@@ -59,5 +59,6 @@ Data frame with nrow = ni. \cr
 Refer to the documentation of packages 'nimble' or 'jagsUI' for details.
 }
 \description{
-Computes the null population model (without impact from wind farms) for the birds species of interest
+Computes the null population model (without impact from windfarms) for the birds species of interest, using either JAGS or NIMBLE
+/!\ There is a known error occurring if using Nimble when there is only one group of colonies. In such cases, you should use Jags by setting the 'nimble' argument to FALSE
 }

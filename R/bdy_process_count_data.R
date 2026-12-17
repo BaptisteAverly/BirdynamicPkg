@@ -40,8 +40,8 @@ bdy_process_count_data <- function(sp, countData, colonies, first_year, last_yea
 
   #selecting only the count data for the species of interest
   effecSp <- countData[which(countData$species_latin == sp &
-                             countData$year >= first_year &
-                             countData$year <= last_year), ]
+                               countData$year >= first_year &
+                               countData$year <= last_year), ]
 
   #adding colony code to count data
   effecSp$colony_code <- colonies$colony_code[match(effecSp$colony,colonies$colony)]
@@ -131,8 +131,12 @@ bdy_process_count_data <- function(sp, countData, colonies, first_year, last_yea
   ## Aggregate colonie_counts by groups
   sum2 <- function(x)ifelse(all(is.na(x)), NA, sum(x, na.rm = T))
 
-  group_counts <- as.data.frame(apply(counts00[grep("X",colnames(counts00))],2,
-                        FUN = function(x)tapply(x,counts00$group,sum2)))
+  # B - added some steps for cases when there is only one group
+  temp <- counts00[grep("X",colnames(counts00))]
+
+  group_counts <- as.data.frame(matrix(apply(temp,2,
+                                             FUN = function(x)tapply(x,counts00$group,sum2)),ncol = ncol(temp)))
+  colnames(group_counts) = colnames(temp)
 
 
   ## Proportion of colonies (from a group) surveyed each year
@@ -179,5 +183,5 @@ bdy_process_count_data <- function(sp, countData, colonies, first_year, last_yea
               "ppa_yr_sp" = as.data.frame(ppa_yr),
               "colonies_sp" = coloniesSp,
               "sea_area_sp" = sea_area
-              ))
+  ))
 }

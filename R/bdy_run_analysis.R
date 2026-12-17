@@ -1,9 +1,11 @@
 #' Run the complete analysis
 #'
 #' This function can be used to run the complete analysis (from calculating cost raster to getting model outputs). See the package vignette for more information.
+#' /!\ There is a known error occurring if using Nimble when there is only one group of colonies. In such cases, you should use Jags by setting the 'nimble' argument to FALSE
 #'
 #' @param species vector of latin names of species to include in the analysis
 #' @param countData table of bird counts
+#' @param useNimble boolean, whether to use Nimble or Jags for computing the null model
 #' @param windfarms sf object indicating the position of windfarms, for instance using [bdydata_windfarm_example]; must be in EPSG 2154
 #' @param timeRange minimum and maximum years of bird counts to integrate in trends estimates
 #' @param foraging_ranges table of species foraging ranges, for instance using [bdydata_foraging_ranges]
@@ -24,7 +26,7 @@
 #' @export
 #'
 
-bdy_run_analysis <- function(species,countData,windfarms,timeRange = c(2009,2021), foraging_ranges, mortality,
+bdy_run_analysis <- function(species,countData,useNimble=T,windfarms,timeRange = c(2009,2021), foraging_ranges, mortality,
                              n_iteration=1000,ni_noImpact=10000,ni_withImpact=1000,...){
 
   print("Prepare data")
@@ -90,7 +92,8 @@ bdy_run_analysis <- function(species,countData,windfarms,timeRange = c(2009,2021
                                             survival=vital_rates[vital_rates$species_latin== sp, "survival"],
                                             fecundity=vital_rates[vital_rates$species_latin == sp, "fecundity"],
                                             propRepro=vital_rates[vital_rates$species_latin == sp, "propRepro"],
-                                            modelFile=modelFilePath, nimble=T,
+                                            modelFile=modelFilePath,
+                                            nimble=useNimble,
                                             ni=ni_noImpact,
                                             lightResults = T)
 
