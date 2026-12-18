@@ -39,7 +39,7 @@
 - [`bdy_model_no_impact()`](https://BaptisteAverly.github.io/BirdynamicPkg/reference/bdy_model_no_impact.md)
   : Run model with no windfarm impact
 - [`bdy_model_with_impact()`](https://BaptisteAverly.github.io/BirdynamicPkg/reference/bdy_model_with_impact.md)
-  : Run model with no windfarm impact
+  : Run model with windfarm impact
 - [`bdy_plot_map()`](https://BaptisteAverly.github.io/BirdynamicPkg/reference/bdy_plot_map.md)
   : Create interactive result map
 - [`bdy_plot_trends()`](https://BaptisteAverly.github.io/BirdynamicPkg/reference/bdy_plot_trends.md)

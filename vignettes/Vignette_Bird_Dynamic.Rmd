@@ -423,9 +423,9 @@ The same analysis can be run using the grouped function `bdy_run_analysis`, whic
 
 ```{r run_analysis, echo = FALSE, warning = FALSE, message = FALSE}
 mod_outputs <- bdy_run_analysis(
-  species = c("Morus bassanus", "Sterna dougallii"),
+  species = c("Larus canus", "Sterna dougallii"),
   countData = countData_completed,
-  useNimble = FALSE,
+  useNimble = TRUE,
   foraging_ranges = foraging_ranges,
   mortality = formatted_mortality,
   windfarms = windfarms_L93

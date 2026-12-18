@@ -2,7 +2,9 @@
 
 This function can be used to run the complete analysis (from calculating
 cost raster to getting model outputs). See the package vignette for more
-information.
+information. /!\\ There is a known error occurring if using Nimble when
+there is only one group of colonies. In such cases, you should use Jags
+by setting the 'nimble' argument to FALSE
 
 ## Usage
 
@@ -10,6 +12,7 @@ information.
 bdy_run_analysis(
   species,
   countData,
+  useNimble = T,
   windfarms,
   timeRange = c(2009, 2021),
   foraging_ranges,
@@ -30,6 +33,10 @@ bdy_run_analysis(
 - countData:
 
   table of bird counts
+
+- useNimble:
+
+  boolean, whether to use Nimble or Jags for computing the null model
 
 - windfarms:
 

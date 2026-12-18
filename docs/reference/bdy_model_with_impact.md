@@ -1,4 +1,4 @@
-# Run model with no windfarm impact
+# Run model with windfarm impact
 
 Computes the population model with impact from wind farms for the birds
 species of interest

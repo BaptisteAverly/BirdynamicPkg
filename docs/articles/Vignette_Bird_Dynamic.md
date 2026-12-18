@@ -444,12 +444,12 @@ The next steps of the analysis are applied species by species. In this
 vignette, we show a detailed example for one species, followed by how
 you can loop the analysis for multiple species.
 
-For this example, we will select the Northern Gannett (*Morus bassanus*)
-and process count data. The processing step includes an important step,
+For this example, we will select the Common gull (*Larus canus*) and
+process count data. The processing step includes an important step,
 which is to cluster close colonies (reported in the column `group`).
 
 ``` r
-sp <- "Morus bassanus"
+sp <- "Larus canus"
 
 count_processed <- bdy_process_count_data(sp=sp,
                                           countData=countData_completed,
@@ -471,8 +471,8 @@ individuals at sea if the proportion of sea area around a colony is low
 
 ``` r
 head(count_processed$sea_area)
-#>  colo_023  colo_024  colo_025 
-#> 0.7032359 0.7262035 0.7019284
+#>  colo_104  colo_105 
+#> 0.4776176 0.4667582
 ```
 
 ### Apportionning and processing mortality data
@@ -511,10 +511,9 @@ apportionning <- bdy_apportionning(max_foraging_range_km = foraging_ranges$max_k
 )
 
 print(apportionning$RW_group)
-#>     windfarm_1   windfarm_2
-#> 1 4.565078e-05 3.555892e-06
-#> 2 9.999543e-01 9.999964e-01
-#> 3 0.000000e+00 0.000000e+00
+#>   windfarm_1 windfarm_2
+#> 1          0          0
+#> 2          0          0
 ```
 
 This table can then be used in the \[bdy_process_mortality()\] that
@@ -536,7 +535,12 @@ In this step, we will create the demographic model that estimates
 species trends if there were no collisions with windfarms. Note that
 these trends are not expected to be very accurate on their own as the
 demographic models are quite simple, they are only meant to be used in
-comparison with the model with collisions.
+comparison with the model with collisions. The package used for the
+bayesian modelling is either Nimble or Jags (can be changed with the
+‘nimble’ argument). Caution: there is a known error occurring if using
+Nimble when there is only one group of colonies. In such cases, you
+should use Jags by setting the ‘nimble’ argument to FALSE (Jags must be
+installed on your computer in order to use it).
 
 ``` r
 no_impact_output <- bdy_model_no_impact(group_counts = count_processed$group_counts_sp,
@@ -545,18 +549,12 @@ no_impact_output <- bdy_model_no_impact(group_counts = count_processed$group_cou
                                         fecundity = vital_rates[vital_rates$species_latin == sp, "fecundity"],
                                         propRepro = vital_rates[vital_rates$species_latin == sp, "propRepro"],
                                         modelFile="C:/Users/TERRA/Documents/Projects/Birdynamic/app/0.Data/model_01.txt",
-                                        nimble=T)
+                                        nimble=TRUE)
 #> Warning: R object of different size than NimArrDouble. R obj has size 1 but NimArrDbl has size 43.
-#> warning: logProb of data node y[1, 7]: logProb less than -1e12.
-#> warning: logProb of data node y[3, 7]: logProb less than -1e12.
-#> warning: logProb of data node y[1, 8]: logProb less than -1e12.
-#> warning: logProb of data node y[2, 8]: logProb less than -1e12.
-#> warning: logProb of data node y[3, 8]: logProb less than -1e12.
 #> warning: logProb of data node y[1, 12]: logProb less than -1e12.
 #> warning: logProb of data node y[2, 12]: logProb less than -1e12.
 #> warning: logProb of data node y[1, 13]: logProb less than -1e12.
 #> warning: logProb of data node y[2, 13]: logProb less than -1e12.
-#> warning: logProb of data node y[3, 13]: logProb less than -1e12.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
 #> Warning: R object of different size than NimArrDouble. R obj has size 1 but NimArrDbl has size 43.
@@ -573,7 +571,7 @@ each group of colonies and iterations.
 ### Model with impact
 
 We will now create the model with impact from collisions with windfarms
-by applying the mortalities processed in the apportionning step to the
+by applying the mortalities processed in the apportioning step to the
 demographic trends estimated with the model with no impact.
 
 ``` r
@@ -584,18 +582,15 @@ with_impact_output <- bdy_model_with_impact(n_group=nlevels(count_processed$colo
 )
 
 with_impact_output$sc1[,,1]
-#>       [,1]  [,2]  [,3]  [,4]  [,5]  [,6]  [,7]  [,8]  [,9] [,10] [,11] [,12]
-#> [1,]    58    60    43    41    39    33    36    37    44    45    56    56
-#> [2,] 51771 51846 51330 51088 50280 49851 49767 49343 49278 49244 48909 48718
-#> [3,]   582   598   561   565   558   583   586   541   584   560   573   554
-#>      [,13] [,14] [,15] [,16] [,17] [,18] [,19] [,20] [,21] [,22] [,23] [,24]
-#> [1,]    52    61    61    43    51    39    31    48    41    39    35    43
-#> [2,] 48938 48772 48441 47940 47484 47212 46941 46971 46243 46341 45897 45650
-#> [3,]   568   529   557   545   510   475   478   462   445   418   411   409
-#>      [,25] [,26] [,27] [,28] [,29] [,30]
-#> [1,]    53    55    61    46    50    55
-#> [2,] 45563 45210 44670 44369 44318 43717
-#> [3,]   434   420   391   398   406   407
+#>      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12] [,13] [,14]
+#> [1,]    1    1    0    0    0    0    0    0    0     0     0     0     0     0
+#> [2,]    5    3    2    0    0    0    0    0    0     0     0     0     0     0
+#>      [,15] [,16] [,17] [,18] [,19] [,20] [,21] [,22] [,23] [,24] [,25] [,26]
+#> [1,]     0     0     0     0     0     0     0     0     0     0     0     0
+#> [2,]     0     0     0     0     0     0     0     0     0     0     0     0
+#>      [,27] [,28] [,29] [,30]
+#> [1,]     0     0     0     0
+#> [2,]     0     0     0     0
 ```
 
 The output includes two lists: sc0 (which includes the counts with no
@@ -634,18 +629,18 @@ future trends.
 result_table$Simulated_National
 #> # A tibble: 30,000 × 6
 #> # Groups:   Species, Year, Iteration [30,000]
-#>    Species         Year Iteration Sum_PopInit Sum_noimpact Sum_withimpact
-#>    <chr>          <int>     <int>       <dbl>        <dbl>          <dbl>
-#>  1 Morus bassanus     1         1       52411        52411          52411
-#>  2 Morus bassanus     1         2       52370        52370          52370
-#>  3 Morus bassanus     1         3       53320        53320          53320
-#>  4 Morus bassanus     1         4       50865        50865          50865
-#>  5 Morus bassanus     1         5       50206        50206          50206
-#>  6 Morus bassanus     1         6       50676        50676          50676
-#>  7 Morus bassanus     1         7       50569        50569          50569
-#>  8 Morus bassanus     1         8       51676        51676          51676
-#>  9 Morus bassanus     1         9       51651        51651          51651
-#> 10 Morus bassanus     1        10       50880        50880          50880
+#>    Species      Year Iteration Sum_PopInit Sum_noimpact Sum_withimpact
+#>    <chr>       <int>     <int>       <dbl>        <dbl>          <dbl>
+#>  1 Larus canus     1         1           6            6              6
+#>  2 Larus canus     1         2          10           10             10
+#>  3 Larus canus     1         3           3            3              3
+#>  4 Larus canus     1         4           5            5              5
+#>  5 Larus canus     1         5           3            3              3
+#>  6 Larus canus     1         6           7            7              7
+#>  7 Larus canus     1         7          11           11             11
+#>  8 Larus canus     1         8          10           10             10
+#>  9 Larus canus     1         9           7            7              7
+#> 10 Larus canus     1        10           7            7              7
 #> # ℹ 29,990 more rows
 ```
 
@@ -664,12 +659,12 @@ counts of 0 after 30 years) and P1 is the probability of extinction
 
 ``` r
 as.data.frame(result_table$Tableau_National)
-#>          Species Pop_Init_med Pop_Init_2.5 Pop_Init_97.5 Mortality_med
-#> 1 Morus bassanus        51886        49914         53980      12.70028
+#>       Species Pop_Init_med Pop_Init_2.5 Pop_Init_97.5 Mortality_med
+#> 1 Larus canus            5            2            11             0
 #>   Mortality_2.5 Mortality_95 Mortality_97.5 RelImpact_med RelImpact_2.5
-#> 1      6.922283     20.35946        22.6581     0.7028095     0.3883501
+#> 1             0            0              0             0             0
 #>   RelImpact_95 RelImpact_97.5 Ext_Noimpact Ext_Withimpact Ext_Relative
-#> 1     1.141847       1.276491            0              0            0
+#> 1            0              0         0.95           0.95            0
 ```
 
 Third, the table `Tableau_Subpop` includes the same results as
@@ -677,26 +672,21 @@ Third, the table `Tableau_Subpop` includes the same results as
 
 ``` r
 as.data.frame(result_table$Tableau_Subpop)
-#>          Species GrColo Pop_Init_med Pop_Init_2.5 Pop_Init_97.5 Trend_no_med
-#> 1 Morus bassanus      1          304           42           982   -0.2631105
-#> 2 Morus bassanus      2        51144        49412         52897   -0.2062588
-#> 3 Morus bassanus      3          330           40          1023   -0.2729086
+#>       Species GrColo Pop_Init_med Pop_Init_2.5 Pop_Init_97.5 Trend_no_med
+#> 1 Larus canus      1            1            1             3           -1
+#> 2 Larus canus      2            4            1             9           -1
 #>   Trend_no_2.5 Trend_no_97.5 Trend_impact_med Trend_impact_2.5
-#> 1   -0.9156683    0.34149050       -0.2631105       -0.9156683
-#> 2   -0.2977424   -0.09182245       -0.2119668       -0.3026531
-#> 3   -0.8827574    0.33025787       -0.2729086       -0.8827574
+#> 1           -1    -1.0000000               -1               -1
+#> 2           -1    -0.6666667               -1               -1
 #>   Trend_impact_97.5 Mortality_med Mortality_2.5 Mortality_95 Mortality_97.5
-#> 1         0.3414905  2.984823e-04  0.0001542136 5.539273e-04   5.965629e-04
-#> 2        -0.0986439  1.269999e+01  6.9221247729 2.035926e+01   2.265784e+01
-#> 3         0.3302579  0.000000e+00  0.0000000000 0.000000e+00   0.000000e+00
-#>            Parc_proche RelImpact_med RelImpact_2.5 RelImpact_95 RelImpact_97.5
-#> 1   windfarm_2 (275km)      0.000000     0.0000000     0.000000       0.000000
-#> 2    windfarm_2 (47km)      0.711525     0.3940405     1.155138       1.293357
-#> 3 windfarm_1 (10000km)      0.000000     0.0000000     0.000000       0.000000
+#> 1        -1.0000000             0             0            0              0
+#> 2        -0.6666667             0             0            0              0
+#>          Parc_proche RelImpact_med RelImpact_2.5 RelImpact_95 RelImpact_97.5
+#> 1 windfarm_2 (514km)             0             0            0              0
+#> 2 windfarm_2 (444km)             0             0            0              0
 #>   Ext_Noimpact Ext_Withimpact Ext_Relative
-#> 1        0.017          0.017            0
-#> 2        0.000          0.000            0
-#> 3        0.010          0.010            0
+#> 1        0.984          0.984            0
+#> 2        0.965          0.965            0
 ```
 
 ## Grouped analysis for multiple species
@@ -708,21 +698,12 @@ section, and allowing running the analysis for multiple species.
     #> [1] "Prepare data"
     #> [1] "Starting seafront atlantic"
     #> [1] "Starting seafront mediterranean"
-    #> [1] "Start analysis Morus bassanus\n"
+    #> [1] "Start analysis Larus canus\n"
     #> Warning: R object of different size than NimArrDouble. R obj has size 1 but NimArrDbl has size 43.
-    #> warning: logProb of data node y[1, 6]: logProb less than -1e12.
-    #> warning: logProb of data node y[2, 6]: logProb less than -1e12.
-    #> warning: logProb of data node y[1, 7]: logProb less than -1e12.
-    #> warning: logProb of data node y[2, 7]: logProb less than -1e12.
-    #> warning: logProb of data node y[3, 7]: logProb less than -1e12.
-    #> warning: logProb of data node y[1, 8]: logProb less than -1e12.
-    #> warning: logProb of data node y[2, 8]: logProb less than -1e12.
-    #> warning: logProb of data node y[3, 8]: logProb less than -1e12.
     #> warning: logProb of data node y[1, 12]: logProb less than -1e12.
     #> warning: logProb of data node y[2, 12]: logProb less than -1e12.
     #> warning: logProb of data node y[1, 13]: logProb less than -1e12.
     #> warning: logProb of data node y[2, 13]: logProb less than -1e12.
-    #> warning: logProb of data node y[3, 13]: logProb less than -1e12.
     #> |-------------|-------------|-------------|-------------|
     #> |-------------------------------------------------------|
     #> Warning: R object of different size than NimArrDouble. R obj has size 1 but NimArrDbl has size 43.
@@ -755,28 +736,27 @@ national scale or at the scale of group of colonies:
 bdy_pretty_result_table(result_table, type="national")
 #> # A tibble: 2 × 7
 #> # Groups:   Espece [2]
-#>   Espece           Population_initiale Nombre_collisions Impact_Relatif        
-#>   <chr>            <chr>               <chr>             <chr>                 
-#> 1 Morus bassanus   51930 [50137-54003] 12.9 [7.1-23.63]  1.22% [0.38-0.72-1.33]
-#> 2 Sterna dougallii 272 [168-395]       0 [0-0]           0% [0-0-0]            
-#> # ℹ 3 more variables: Augmentation_Extinction <chr>, MAX_Impact_relatif <chr>,
+#>   Espece           Population_initiale Nombre_collisions Impact_Relatif
+#>   <chr>            <chr>               <chr>             <chr>         
+#> 1 Larus canus      5 [2-12]            0 [0-0]           0% [0-0-0]    
+#> 2 Sterna dougallii 270 [167-411]       0 [0-0]           0% [0-0-0]    
+#> # ℹ 3 more variables: Augmentation_Extinction <chr>, MAX_Impact_relatif <dbl>,
 #> #   MAX_Augmentation_extinction <dbl>
 
 bdy_pretty_result_table(result_table, type="subpop")
-#> # A tibble: 10 × 7
-#> # Groups:   Espece, Groupe_colonies [10]
-#>    Espece      Groupe_colonies Parc_proche Population_initiale Nombre_collisions
-#>    <chr>                 <int> <chr>       <chr>               <chr>            
-#>  1 Morus bass…               1 windfarm_2… 300 [43-907]        0 [0-0]          
-#>  2 Morus bass…               2 windfarm_2… 51176 [49604-52840] 12.9 [7.1-23.62] 
-#>  3 Morus bass…               3 windfarm_1… 322 [43-1036]       0 [0-0]          
-#>  4 Sterna dou…               1 windfarm_2… 12 [2-42]           0 [0-0]          
-#>  5 Sterna dou…               2 windfarm_2… 22 [3-61]           0 [0-0]          
-#>  6 Sterna dou…               3 windfarm_2… 23 [4-52]           0 [0-0]          
-#>  7 Sterna dou…               4 windfarm_2… 18 [8-44]           0 [0-0]          
-#>  8 Sterna dou…               5 windfarm_2… 67 [31-107]         0 [0-0]          
-#>  9 Sterna dou…               6 windfarm_2… 15 [2-45]           0 [0-0]          
-#> 10 Sterna dou…               7 windfarm_1… 106 [62-157]        0 [0-0]          
+#> # A tibble: 9 × 7
+#> # Groups:   Espece, Groupe_colonies [9]
+#>   Espece       Groupe_colonies Parc_proche Population_initiale Nombre_collisions
+#>   <chr>                  <int> <chr>       <chr>               <chr>            
+#> 1 Larus canus                1 windfarm_2… 1 [1-4]             0 [0-0]          
+#> 2 Larus canus                2 windfarm_2… 4 [1-10]            0 [0-0]          
+#> 3 Sterna doug…               1 windfarm_2… 12 [2-41]           0 [0-0]          
+#> 4 Sterna doug…               2 windfarm_2… 22 [3-65]           0 [0-0]          
+#> 5 Sterna doug…               3 windfarm_2… 21 [4-50]           0 [0-0]          
+#> 6 Sterna doug…               4 windfarm_2… 18 [7-44]           0 [0-0]          
+#> 7 Sterna doug…               5 windfarm_2… 67 [34-111]         0 [0-0]          
+#> 8 Sterna doug…               6 windfarm_2… 14 [2-45]           0 [0-0]          
+#> 9 Sterna doug…               7 windfarm_1… 103 [61-158]        0 [0-0]          
 #> # ℹ 2 more variables: Impact_Relatif <chr>, Augmentation_Extinction <chr>
 ```
 
@@ -810,6 +790,6 @@ windfarm_impact$table %>% knitr::kable()
 
 | Species_col      | windfarm   | Mean_mortality | Prop_morta | Impact_windfarm |
 |:-----------------|:-----------|---------------:|-----------:|----------------:|
-| Morus bassanus   | windfarm_1 |         0.5789 |     0.4528 |          0.5530 |
-| Morus bassanus   | windfarm_2 |         0.6996 |     0.5472 |          0.6683 |
-| Sterna dougallii | windfarm_1 |         0.0002 |     1.0000 |          0.0000 |
+| Morus bassanus   | windfarm_1 |         0.5789 |     0.4528 |              NA |
+| Morus bassanus   | windfarm_2 |         0.6996 |     0.5472 |              NA |
+| Sterna dougallii | windfarm_1 |         0.0002 |     1.0000 |               0 |
